@@ -4286,7 +4286,7 @@ Subscription invoice title.
 */
 	title: string;
 	/**
-Subscription invoice photo.
+Subscription invoice photo; may be null.
 */
 	photo: Photo;
 	/**
@@ -9498,7 +9498,7 @@ Contains full information about a community.
 export interface CommunityFullInfo {
 	'@type': 'communityFullInfo';
 	/**
-Photo of the community.
+Photo of the community; may be null.
 */
 	photo: ChatPhoto;
 	/**
@@ -16635,7 +16635,7 @@ Subtype of {@link LinkPreviewType}.
 export interface LinkPreviewTypeApp {
 	'@type': 'linkPreviewTypeApp';
 	/**
-Photo for the app.
+Photo for the app; may be null.
 */
 	photo: Photo;
 }
