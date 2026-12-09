@@ -757,7 +757,7 @@ Subtype of {@link AuthorizationState}.
 export interface AuthorizationStateWaitRegistration {
 	'@type': 'authorizationStateWaitRegistration';
 	/**
-Telegram terms of service.
+Telegram terms of service; may be null if there are no terms of service to accept.
 */
 	terms_of_service: TermsOfService;
 }
@@ -4137,8 +4137,7 @@ Subtype of {@link SuggestedPostPrice}.
 export interface SuggestedPostPriceGram {
 	'@type': 'suggestedPostPriceGram';
 	/**
-The amount of 1/100 of a Gram expected to be paid for the post;
-getOption("suggested_post_gram_cent_count_min")-getOption("suggested_post_gram_cent_count_max").
+The amount of 1/100 of a Gram expected to be paid for the post.
 */
 	gram_cent_count: number;
 }
@@ -4207,9 +4206,9 @@ Contains information about a post to suggest.
 export interface InputSuggestedPostInfo {
 	'@type': 'inputSuggestedPostInfo';
 	/**
-Price of the suggested post; pass null to suggest a post without payment. If the current user isn't an administrator of
-the channel direct messages chat and doesn't have enough funds to pay for the post, then the error "BALANCE_TOO_LOW"
-will be returned immediately.
+Price of the suggested post; pass null to suggest a post without payment; suggestedPostPriceGram isn't supported. If the
+current user isn't an administrator of the channel direct messages chat and doesn't have enough funds to pay for the
+post, then the error "BALANCE_TOO_LOW" will be returned immediately.
 */
 	price: SuggestedPostPrice;
 	/**
@@ -4286,7 +4285,7 @@ Subscription invoice title.
 */
 	title: string;
 	/**
-Subscription invoice photo.
+Subscription invoice photo; may be null.
 */
 	photo: Photo;
 	/**
@@ -5414,6 +5413,10 @@ True, if the gift can be bought only by Telegram Premium subscribers.
 */
 	is_premium?: boolean;
 	/**
+True, if the gift is new and must be marked with a "NEW" badge.
+*/
+	is_new?: boolean;
+	/**
 Information about the auction at which the gift can be purchased; may be null if the gift can be purchased directly.
 */
 	auction_info: GiftAuction;
@@ -5770,8 +5773,7 @@ known after the cancellation is executed on the TON blockchain.
 }
 
 /**
-Describes a transaction that must be sent from the TON wallet of the current user to buy an upgraded gift on-chain, put
-it up for sale, change its price, or cancel its sale.
+Describes a transaction that must be sent from the TON wallet of the current user.
 Subtype of {@link GiftOnChainSaleTransaction}.
 */
 export interface GiftOnChainSaleTransactionFragment {
@@ -5822,7 +5824,7 @@ Contains result of gift upgrading.
 export interface UpgradeGiftResult {
 	'@type': 'upgradeGiftResult';
 	/**
-The upgraded gift.
+The upgraded gift; may be null for bots.
 */
 	gift: UpgradedGift;
 	/**
@@ -6085,7 +6087,7 @@ Describes gifts available for resale.
 export interface GiftsForResale {
 	'@type': 'giftsForResale';
 	/**
-Total number of gifts found.
+Approximate total number of gifts found.
 */
 	total_count: number;
 	/**
@@ -8103,6 +8105,64 @@ default background must be used.
 }
 
 /**
+Contains information about staking of TON Grams from the TON wallet of the current user.
+*/
+export interface TonWalletStakingInfo {
+	'@type': 'tonWalletStakingInfo';
+	/**
+True, if staking is temporarily halted; all staking operations are unavailable.
+*/
+	is_halted?: boolean;
+	/**
+True, if new deposits aren't accepted; staked TON Grams can still be withdrawn.
+*/
+	are_deposits_closed?: boolean;
+	/**
+Estimated annual rate of return for the current staking round as a fraction; for example, 0.114 means 11.4% per year.
+The rate isn't guaranteed.
+*/
+	annual_rate: number;
+	/**
+The current value of staked TON Grams, in the smallest units of TON Grams; grows automatically as staking rewards are
+received.
+*/
+	staked_amount: string;
+	/**
+The part of staked_amount that can be withdrawn immediately, in the smallest units of TON Grams.
+*/
+	available_amount: string;
+	/**
+The amount that will be automatically received after the end of the current staking round, in the smallest units of TON
+Grams.
+*/
+	pending_amount: string;
+	/**
+Point in time (Unix timestamp) when the current staking round ends.
+*/
+	round_close_date: number;
+}
+
+/**
+Describes a staking transaction that must be sent from the TON wallet of the current user. The transaction must be
+signed with the default send mode for regular transfers and sent using sendTonWalletTransaction.
+*/
+export interface TonWalletStakingTransaction {
+	'@type': 'tonWalletStakingTransaction';
+	/**
+Address on the TON blockchain to which the message must be sent.
+*/
+	destination_address: string;
+	/**
+The amount that must be attached to the message, in the smallest units of TON Grams; must be used without any changes.
+*/
+	gram_amount: string;
+	/**
+Body of the message.
+*/
+	body: string;
+}
+
+/**
 Describes a sticker to be placed on the TON wallet card of the current user.
 */
 export interface InputTonWalletCardSticker {
@@ -8469,6 +8529,40 @@ The amount returned to the buyer, in the smallest units of TON Grams.
 }
 
 /**
+TON Grams were deposited for staking.
+Subtype of {@link TonWalletTransactionType}.
+*/
+export interface TonWalletTransactionTypeStakingDeposit {
+	'@type': 'tonWalletTransactionTypeStakingDeposit';
+	/**
+The deposited amount, in the smallest units of TON Grams; always negative.
+*/
+	amount: string;
+}
+
+/**
+Staked TON Grams were withdrawn to the wallet.
+Subtype of {@link TonWalletTransactionType}.
+*/
+export interface TonWalletTransactionTypeStakingWithdrawal {
+	'@type': 'tonWalletTransactionTypeStakingWithdrawal';
+	/**
+The received amount including staking rewards, in the smallest units of TON Grams.
+*/
+	amount: string;
+}
+
+/**
+A withdrawal of staked TON Grams was requested. The TON Grams will be received in a separate transaction after the end
+of the current staking round.
+Subtype of {@link TonWalletTransactionType}.
+*/
+export interface TonWalletTransactionTypeStakingWithdrawalRequest {
+	'@type': 'tonWalletTransactionTypeStakingWithdrawalRequest';
+
+}
+
+/**
 Change of the wallet key.
 Subtype of {@link TonWalletTransactionType}.
 */
@@ -8593,7 +8687,7 @@ Name of the dApp.
 */
 	name: string;
 	/**
-App icon in PNG or ICO format.
+App icon in PNG or ICO format; may be null if the dApp has no icon.
 */
 	icon: Document;
 }
@@ -9498,7 +9592,7 @@ Contains full information about a community.
 export interface CommunityFullInfo {
 	'@type': 'communityFullInfo';
 	/**
-Photo of the community.
+Photo of the community; may be null.
 */
 	photo: ChatPhoto;
 	/**
@@ -9592,6 +9686,66 @@ the community.
 Identifiers of the non-owned chats joined by the member.
 */
 	joined_chat_ids: number[];
+}
+
+/**
+Describes an administrator of a community.
+*/
+export interface CommunityAdministrator {
+	'@type': 'communityAdministrator';
+	/**
+Identifier of the user.
+*/
+	user_id: number;
+	/**
+Status of the user in the community; communityMemberStatusCreator or communityMemberStatusAdministrator.
+*/
+	status: CommunityMemberStatus;
+}
+
+/**
+Represents a list of administrators of a community.
+*/
+export interface CommunityAdministrators {
+	'@type': 'communityAdministrators';
+	/**
+List of the administrators.
+*/
+	administrators: CommunityAdministrator[];
+}
+
+/**
+Describes a member banned in a community.
+*/
+export interface CommunityBannedMember {
+	'@type': 'communityBannedMember';
+	/**
+Identifier of the banned member.
+*/
+	member_id: MessageSender;
+	/**
+Identifier of the user who banned the member.
+*/
+	banned_by_user_id: number;
+	/**
+Point in time (Unix timestamp) when the member was banned.
+*/
+	ban_date: number;
+}
+
+/**
+Represents a list of members banned in a community.
+*/
+export interface CommunityBannedMembers {
+	'@type': 'communityBannedMembers';
+	/**
+Approximate total number of banned members found.
+*/
+	total_count: number;
+	/**
+List of the banned members.
+*/
+	members: CommunityBannedMember[];
 }
 
 /**
@@ -9874,6 +10028,38 @@ True, if the user added the current bot to the attachment menu; only available t
 }
 
 /**
+Describes a widget that must be shown instead of the bot's profile.
+*/
+export interface BotProfileWidget {
+	'@type': 'botProfileWidget';
+	/**
+HTML code of the widget.
+*/
+	html: string;
+	/**
+Public data of the widget.
+*/
+	public_data: string;
+	/**
+Data of the widget that is specific to the current user.
+*/
+	chat_data: string;
+	/**
+True, if the current user has started the bot. If false, then the widget must be initialized without information about
+the current user and their TON wallet, and can_send_queries is always false.
+*/
+	is_bot_started?: boolean;
+	/**
+True, if the widget can send queries to the bot.
+*/
+	can_send_queries?: boolean;
+	/**
+True, if the widget can send queries to the bot in the background.
+*/
+	can_send_background_queries?: boolean;
+}
+
+/**
 Contains information about a bot.
 */
 export interface BotInfo {
@@ -9957,6 +10143,10 @@ True, if the bot can manage the emoji status of the current user.
 True, if the bot has media previews.
 */
 	has_media_previews?: boolean;
+	/**
+Widget that must be shown instead of the bot's profile; may be null if none.
+*/
+	profile_widget: BotProfileWidget;
 	/**
 The internal link that can be used to edit bot commands; may be null.
 */
@@ -10987,6 +11177,11 @@ True, if messages sent to the channel contain the name of the sender. This field
 True, if messages sent to the channel have information about the sender user. This field is only applicable to channels.
 */
 	show_message_sender?: boolean;
+	/**
+True, if the channel isn't shown in chat lists because the current user joined it only for the newsfeed. This field is
+only applicable to channels.
+*/
+	is_hidden_from_chat_lists?: boolean;
 	/**
 True, if users need to join the supergroup before they can send messages. May be false only for discussion supergroups
 and channel direct messages groups.
@@ -12613,6 +12808,215 @@ which are unknown locally, if only local data was requested.
 }
 
 /**
+Describes a position in the newsfeed.
+*/
+export interface NewsfeedPosition {
+	'@type': 'newsfeedPosition';
+	/**
+Point in time (Unix timestamp) when the message was sent.
+*/
+	date: number;
+	/**
+Identifier of the channel chat that sent the message.
+*/
+	chat_id: number;
+	/**
+Identifier of the message.
+*/
+	message_id: number;
+}
+
+/**
+Describes an item in the list of recommended messages from the newsfeed.
+Subtype of {@link NewsfeedItem}.
+*/
+export interface NewsfeedItemMessage {
+	'@type': 'newsfeedItemMessage';
+	/**
+The message.
+*/
+	message: Message;
+	/**
+1-based rank of the message in the list of recommended messages.
+*/
+	recommendation_rank: number;
+}
+
+/**
+An album of messages.
+Subtype of {@link NewsfeedItem}.
+*/
+export interface NewsfeedItemMessageAlbum {
+	'@type': 'newsfeedItemMessageAlbum';
+	/**
+The messages in the album in the order of increasing message identifiers.
+*/
+	messages: Message[];
+	/**
+1-based rank of the first message of the album in the list of recommended messages; the other messages of the album have
+consecutive ranks.
+*/
+	first_recommendation_rank: number;
+}
+
+/**
+A block for choosing interest categories of the user. Use getNewsfeedInterestCategories to get the list of available
+interest categories.
+Subtype of {@link NewsfeedItem}.
+*/
+export interface NewsfeedItemInterestCategories {
+	'@type': 'newsfeedItemInterestCategories';
+
+}
+
+/**
+Contains a list of recommended messages from the newsfeed.
+*/
+export interface NewsfeedRecommendations {
+	'@type': 'newsfeedRecommendations';
+	/**
+Unique identifier of the list of recommendations.
+*/
+	recommendation_id: string;
+	/**
+The list of recommended items.
+*/
+	items: NewsfeedItem[];
+}
+
+/**
+Describes a message recommendation from the newsfeed.
+*/
+export interface NewsfeedRecommendation {
+	'@type': 'newsfeedRecommendation';
+	/**
+Identifier of the list of recommendations.
+*/
+	recommendation_id: string;
+	/**
+Rank of the recommended message in the list of recommendations.
+*/
+	rank: number;
+}
+
+/**
+Describes an interest category used to recommend messages for the newsfeed.
+*/
+export interface NewsfeedInterestCategory {
+	'@type': 'newsfeedInterestCategory';
+	/**
+Unique identifier of the category.
+*/
+	id: number;
+	/**
+Title of the category.
+*/
+	title: string;
+	/**
+Emoji corresponding to the category; may be empty.
+*/
+	emoji: string;
+	/**
+Identifier of the custom emoji corresponding to the category; 0 if none.
+*/
+	custom_emoji_id: string;
+}
+
+/**
+Contains a list of interest categories.
+*/
+export interface NewsfeedInterestCategories {
+	'@type': 'newsfeedInterestCategories';
+	/**
+List of available interest categories.
+*/
+	categories: NewsfeedInterestCategory[];
+	/**
+Identifiers of the interest categories chosen by the current user.
+*/
+	selected_category_ids: number[];
+}
+
+/**
+Describes an action with a message or a chat from the newsfeed that can't be observed by the server.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionShareMessage {
+	'@type': 'newsfeedActionShareMessage';
+
+}
+
+/**
+A link to the message was copied.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionCopyMessageLink {
+	'@type': 'newsfeedActionCopyMessageLink';
+
+}
+
+/**
+A link from the message was opened.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionOpenLink {
+	'@type': 'newsfeedActionOpenLink';
+	/**
+Pass true if the link was opened in the in-app browser; pass false if the link was opened in an external browser.
+*/
+	is_in_app?: boolean;
+}
+
+/**
+A media file from the message was opened.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionOpenMedia {
+	'@type': 'newsfeedActionOpenMedia';
+	/**
+Type of the opened file; must be one of fileTypeAnimation, fileTypeAudio, fileTypeDocument, fileTypePhoto,
+fileTypeVideo, fileTypeVideoNote, or fileTypeVoiceNote.
+*/
+	file_type: FileType;
+}
+
+/**
+The chat was hidden in the newsfeed.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionHideChat {
+	'@type': 'newsfeedActionHideChat';
+
+}
+
+/**
+The chat was opened from the newsfeed.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionOpenChat {
+	'@type': 'newsfeedActionOpenChat';
+
+}
+
+/**
+The message was opened in the chat.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionOpenMessage {
+	'@type': 'newsfeedActionOpenMessage';
+
+}
+
+/**
+An Instant View of a link from the message was opened.
+Subtype of {@link NewsfeedAction}.
+*/
+export interface NewsfeedActionOpenInstantView {
+	'@type': 'newsfeedActionOpenInstantView';
+
+}
+
+/**
 Describes a message from a business account as received by a bot.
 */
 export interface BusinessMessage {
@@ -12729,6 +13133,24 @@ export interface MessageSourceScreenshot {
 }
 
 /**
+The message is from the newsfeed, including recommended messages.
+Subtype of {@link MessageSource}.
+*/
+export interface MessageSourceNewsfeed {
+	'@type': 'messageSourceNewsfeed';
+
+}
+
+/**
+The message is from a story; for example, the message was reposted to a story.
+Subtype of {@link MessageSource}.
+*/
+export interface MessageSourceStory {
+	'@type': 'messageSourceStory';
+
+}
+
+/**
 The message is from some other source.
 Subtype of {@link MessageSource}.
 */
@@ -12763,7 +13185,7 @@ export interface SponsoredMessage {
 	'@type': 'sponsoredMessage';
 	/**
 Message identifier; unique for the chat to which the sponsored message belongs among both ordinary and sponsored
-messages.
+messages, or unique among all sponsored messages from the newsfeed.
 */
 	message_id: number;
 	/**
@@ -12771,7 +13193,8 @@ True, if the message needs to be labeled as "recommended" instead of "sponsored"
 */
 	is_recommended?: boolean;
 	/**
-True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage.
+True, if the message can be reported to Telegram moderators through reportChatSponsoredMessage or
+reportNewsfeedSponsoredMessage.
 */
 	can_be_reported?: boolean;
 	/**
@@ -12817,6 +13240,26 @@ List of sponsored messages.
 	/**
 The minimum number of messages between shown sponsored messages, or 0 if only one sponsored message must be shown after
 all ordinary messages.
+*/
+	messages_between: number;
+}
+
+/**
+Contains a list of sponsored messages to be shown in the newsfeed.
+*/
+export interface NewsfeedSponsoredMessages {
+	'@type': 'newsfeedSponsoredMessages';
+	/**
+List of sponsored messages.
+*/
+	messages: SponsoredMessage[];
+	/**
+The minimum number of messages from the newsfeed to be shown before the first sponsored message.
+*/
+	messages_before_first: number;
+	/**
+The minimum number of messages from the newsfeed to be shown between sponsored messages. Sponsored messages must be
+shown at least two screens apart.
 */
 	messages_between: number;
 }
@@ -13720,6 +14163,10 @@ True, if translation of all messages in the chat must be suggested to the user.
 True, if the chat is marked as unread.
 */
 	is_marked_as_unread?: boolean;
+	/**
+True, if the chat was automatically marked as spam. The mark can be removed using markChatAsNotSpam.
+*/
+	is_marked_as_spam?: boolean;
 	/**
 True, if the chat is a forum supergroup that must be shown in the "View as topics" mode, or the Saved Messages chat that
 must be shown in the "View as chats" mode.
@@ -16635,7 +17082,7 @@ Subtype of {@link LinkPreviewType}.
 export interface LinkPreviewTypeApp {
 	'@type': 'linkPreviewTypeApp';
 	/**
-Photo for the app.
+Photo for the app; may be null.
 */
 	photo: Photo;
 }
@@ -25943,6 +26390,21 @@ Server port number.
 Server type.
 */
 	type: CallServerType;
+}
+
+/**
+Describes a model for recovery of lost packets in calls.
+*/
+export interface CallPacketRecoveryModel {
+	'@type': 'callPacketRecoveryModel';
+	/**
+Version of the model.
+*/
+	version: number;
+	/**
+File with the model.
+*/
+	model: Document;
 }
 
 /**
@@ -37365,7 +37827,7 @@ Message identifier.
 */
 	message_id: number;
 	/**
-The new fact-check.
+The new fact-check; may be null if none.
 */
 	fact_check: FactCheck;
 }
@@ -37385,7 +37847,7 @@ Message identifier.
 */
 	message_id: number;
 	/**
-The new information about the suggested post.
+The new information about the suggested post; may be null if the message is no longer a suggested post.
 */
 	suggested_post_info: SuggestedPostInfo;
 }
@@ -37965,6 +38427,22 @@ New value of is_marked_as_unread.
 }
 
 /**
+A chat was automatically marked as spam or the mark was removed.
+Subtype of {@link Update}.
+*/
+export interface UpdateChatIsMarkedAsSpam {
+	'@type': 'updateChatIsMarkedAsSpam';
+	/**
+Chat identifier.
+*/
+	chat_id: number;
+	/**
+New value of is_marked_as_spam.
+*/
+	is_marked_as_spam?: boolean;
+}
+
+/**
 A chat's default appearance has changed.
 Subtype of {@link Update}.
 */
@@ -38046,6 +38524,22 @@ Position of the main chat list among chat folders; 0-based.
 True, if folder tags are enabled.
 */
 	are_tags_enabled?: boolean;
+}
+
+/**
+The position of the last read message in the newsfeed has changed.
+Subtype of {@link Update}.
+*/
+export interface UpdateNewsfeedReadPosition {
+	'@type': 'updateNewsfeedReadPosition';
+	/**
+Identifier of the chat folder to which the newsfeed belongs; 0 for the newsfeed of all joined channels.
+*/
+	chat_folder_id: number;
+	/**
+The new position of the last read message.
+*/
+	read_position: NewsfeedPosition;
 }
 
 /**
@@ -40368,6 +40862,34 @@ TON wallet card of the user who sent the query; may be null if none.
 }
 
 /**
+A new incoming query from the profile widget of the bot; for bots only.
+Subtype of {@link Update}.
+*/
+export interface UpdateNewBotProfileWidgetQuery {
+	'@type': 'updateNewBotProfileWidgetQuery';
+	/**
+Unique query identifier.
+*/
+	id: string;
+	/**
+Identifier of the user who sent the query.
+*/
+	sender_user_id: number;
+	/**
+Type of the query.
+*/
+	query_type: WidgetQueryType;
+	/**
+Data of the query.
+*/
+	data: string;
+	/**
+TON wallet card of the user who sent the query; may be null if none.
+*/
+	wallet_card: TonWalletCard;
+}
+
+/**
 A new incoming shipping query; for bots only. Only for invoices with a flexible price.
 Subtype of {@link Update}.
 */
@@ -41205,6 +41727,9 @@ export type TonWalletTransactionType =
 	| TonWalletTransactionTypeTelegramGiftOfferCancellation
 	| TonWalletTransactionTypeTelegramGiftOfferDecline
 	| TonWalletTransactionTypeTelegramGiftOfferExpiration
+	| TonWalletTransactionTypeStakingDeposit
+	| TonWalletTransactionTypeStakingWithdrawal
+	| TonWalletTransactionTypeStakingWithdrawalRequest
 	| TonWalletTransactionTypeKeyChange;
 
 export type TonConnectRequestState =
@@ -41368,6 +41893,21 @@ export type InputMessageReplyTo =
 	| InputMessageReplyToStory
 	| InputMessageReplyToEphemeralMessage;
 
+export type NewsfeedItem =
+	| NewsfeedItemMessage
+	| NewsfeedItemMessageAlbum
+	| NewsfeedItemInterestCategories;
+
+export type NewsfeedAction =
+	| NewsfeedActionShareMessage
+	| NewsfeedActionCopyMessageLink
+	| NewsfeedActionOpenLink
+	| NewsfeedActionOpenMedia
+	| NewsfeedActionHideChat
+	| NewsfeedActionOpenChat
+	| NewsfeedActionOpenMessage
+	| NewsfeedActionOpenInstantView;
+
 export type MessageSource =
 	| MessageSourceChatHistory
 	| MessageSourceMessageThreadHistory
@@ -41379,6 +41919,8 @@ export type MessageSource =
 	| MessageSourceChatEventLog
 	| MessageSourceNotification
 	| MessageSourceScreenshot
+	| MessageSourceNewsfeed
+	| MessageSourceStory
 	| MessageSourceOther;
 
 export type ReportSponsoredResult =
@@ -42923,11 +43465,13 @@ export type Update =
 	| UpdateChatHasProtectedContent
 	| UpdateChatIsTranslatable
 	| UpdateChatIsMarkedAsUnread
+	| UpdateChatIsMarkedAsSpam
 	| UpdateChatViewAsTopics
 	| UpdateChatBlockList
 	| UpdateChatHasScheduledMessages
 	| UpdateChatHasWelcomeMessages
 	| UpdateChatFolders
+	| UpdateNewsfeedReadPosition
 	| UpdateChatOnlineMemberCount
 	| UpdateSavedMessagesTopic
 	| UpdateSavedMessagesTopicCount
@@ -43061,6 +43605,7 @@ export type Update =
 	| UpdateNewWidgetQuery
 	| UpdateNewInlineWidgetQuery
 	| UpdateNewWidgetCopyQuery
+	| UpdateNewBotProfileWidgetQuery
 	| UpdateNewShippingQuery
 	| UpdateNewPreCheckoutQuery
 	| UpdateNewCustomEvent
@@ -45130,6 +45675,27 @@ Pass true to ban the member; pass false to unban the member.
 }
 
 /**
+Changes administrator rights of a user in a community; requires can_promote_members administrator right in the
+community.
+Request type for {@link Tdjson#setCommunityMemberAdministratorRights}.
+*/
+export interface SetCommunityMemberAdministratorRights {
+	'@type': 'setCommunityMemberAdministratorRights';
+	/**
+Identifier of the community.
+*/
+	community_id: number;
+	/**
+Identifier of the user.
+*/
+	user_id: number;
+	/**
+New administrator rights of the user; pass null or rights with all fields set to false to demote the user.
+*/
+	rights: CommunityAdministratorRights;
+}
+
+/**
 Returns chats in a community that were joined by a member of the community; requires can_ban_members administrator right
 in the community. Can be used to show chats that will be affected by the member ban.
 Request type for {@link Tdjson#getCommunityMemberChats}.
@@ -45144,6 +45710,42 @@ Identifier of the community.
 Identifier of the member.
 */
 	member_id: MessageSender;
+}
+
+/**
+Returns the list of administrators of a community; requires administrator privileges in the community.
+Request type for {@link Tdjson#getCommunityAdministrators}.
+*/
+export interface GetCommunityAdministrators {
+	'@type': 'getCommunityAdministrators';
+	/**
+Identifier of the community.
+*/
+	community_id: number;
+}
+
+/**
+Returns members banned in a community; requires can_ban_members administrator right in the community.
+Request type for {@link Tdjson#getCommunityBannedMembers}.
+*/
+export interface GetCommunityBannedMembers {
+	'@type': 'getCommunityBannedMembers';
+	/**
+Identifier of the community.
+*/
+	community_id: number;
+	/**
+Query to search for.
+*/
+	query: string;
+	/**
+Number of members to skip.
+*/
+	offset: number;
+	/**
+The maximum number of members to be returned; up to 200.
+*/
+	limit: number;
 }
 
 /**
@@ -45209,6 +45811,171 @@ messages is chosen by TDLib and can be smaller than the specified limit.
 Pass true to get only messages that are available without sending network requests.
 */
 	only_local?: boolean;
+}
+
+/**
+Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels
+joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder.
+Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can
+be used only by Telegram Premium users.
+Request type for {@link Tdjson#getNewsfeed}.
+*/
+export interface GetNewsfeed {
+	'@type': 'getNewsfeed';
+	/**
+Identifier of the chat folder from whose channels messages must be returned; pass 0 to get messages from all joined
+channels.
+*/
+	chat_folder_id: number;
+	/**
+Position of the message starting from which messages must be returned; pass null to get results from the newest message.
+Ignored if from_read_position is true.
+*/
+	from_position: NewsfeedPosition;
+	/**
+Pass true to get results starting from the position of the last read message.
+*/
+	from_read_position?: boolean;
+	/**
+Specify 0 to get results from exactly the specified position or a negative number from -99 to -1 to get additionally
+-offset newer messages.
+*/
+	offset: number;
+	/**
+The maximum number of messages to be returned; must be positive and can't be greater than 100. If the offset is
+negative, then the limit must be greater than or equal to -offset. For optimal performance, the number of returned
+messages is chosen by the server and can be smaller than the specified limit.
+*/
+	limit: number;
+}
+
+/**
+Marks messages in the newsfeed as read up to the specified position.
+Request type for {@link Tdjson#readNewsfeed}.
+*/
+export interface ReadNewsfeed {
+	'@type': 'readNewsfeed';
+	/**
+Identifier of the chat folder whose newsfeed is read; pass 0 to read the newsfeed of all joined channels.
+*/
+	chat_folder_id: number;
+	/**
+Position of the last read message in the newsfeed.
+*/
+	position: NewsfeedPosition;
+}
+
+/**
+Returns recommended messages from channels for the newsfeed. Can be used only if getOption("is_newsfeed_available"). If
+getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+Request type for {@link Tdjson#getRecommendedNewsfeed}.
+*/
+export interface GetRecommendedNewsfeed {
+	'@type': 'getRecommendedNewsfeed';
+	/**
+The maximum number of messages to be returned; 1-200.
+*/
+	limit: number;
+	/**
+Pass true if the user explicitly requested to refresh the recommendations.
+*/
+	refresh?: boolean;
+}
+
+/**
+Returns recommended messages from channels for the newsfeed that are relevant to a query. Can be used only if
+getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by
+Telegram Premium users.
+Request type for {@link Tdjson#searchRecommendedNewsfeed}.
+*/
+export interface SearchRecommendedNewsfeed {
+	'@type': 'searchRecommendedNewsfeed';
+	/**
+Query to search for; must be non-empty.
+*/
+	query: string;
+	/**
+The maximum number of messages to be returned; 1-200.
+*/
+	limit: number;
+}
+
+/**
+Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories
+chosen by the current user.
+Request type for {@link Tdjson#getNewsfeedInterestCategories}.
+*/
+export interface GetNewsfeedInterestCategories {
+	'@type': 'getNewsfeedInterestCategories';
+
+}
+
+/**
+Changes the list of interest categories chosen by the current user, which are used to recommend messages for the
+newsfeed.
+Request type for {@link Tdjson#setNewsfeedInterestCategories}.
+*/
+export interface SetNewsfeedInterestCategories {
+	'@type': 'setNewsfeedInterestCategories';
+	/**
+Identifiers of the chosen interest categories; replaces the previously chosen categories.
+*/
+	category_ids: number[];
+}
+
+/**
+Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information
+is used to improve recommendations.
+Request type for {@link Tdjson#setNewsfeedMessageInterest}.
+*/
+export interface SetNewsfeedMessageInterest {
+	'@type': 'setNewsfeedMessageInterest';
+	/**
+Identifier of the channel chat that sent the message.
+*/
+	chat_id: number;
+	/**
+Identifier of the message.
+*/
+	message_id: number;
+	/**
+Pass true if the message is interesting to the user; pass false if the message isn't interesting to the user.
+*/
+	is_interesting?: boolean;
+}
+
+/**
+Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server.
+Request type for {@link Tdjson#sendNewsfeedEvent}.
+*/
+export interface SendNewsfeedEvent {
+	'@type': 'sendNewsfeedEvent';
+	/**
+Identifier of the channel chat.
+*/
+	chat_id: number;
+	/**
+Identifier of the message; pass 0 for newsfeedActionHideChat and newsfeedActionOpenChat if the action isn't related to a
+message.
+*/
+	message_id: number;
+	/**
+The action.
+*/
+	action: NewsfeedAction;
+	/**
+Duration of the action, in milliseconds; for example, the time before returning to the app after a link was opened or
+the duration of media viewing; 0 if unknown.
+*/
+	duration_ms: number;
+	/**
+Source of the action; pass null if unknown.
+*/
+	source: MessageSource;
+	/**
+The newsfeed recommendation that led to the action; pass null if the action isn't related to a recommendation.
+*/
+	recommendation: NewsfeedRecommendation;
 }
 
 /**
@@ -46032,6 +46799,71 @@ Option identifier chosen by the user; leave empty for the initial request.
 }
 
 /**
+Returns sponsored messages to be shown in the newsfeed. If all received sponsored messages were shown, then the method
+must be called again to receive more sponsored messages. If no sponsored messages were received, then the method must
+not be called again until the newsfeed is reopened. If no sponsored message was shown before the end of the newsfeed,
+then the first one must be shown after the last message.
+Request type for {@link Tdjson#getNewsfeedSponsoredMessages}.
+*/
+export interface GetNewsfeedSponsoredMessages {
+	'@type': 'getNewsfeedSponsoredMessages';
+	/**
+Pass true to get sponsored messages for the newsfeed returned by getRecommendedNewsfeed; pass false to get them for the
+newsfeed returned by getNewsfeed.
+*/
+	for_recommendations?: boolean;
+}
+
+/**
+Informs TDLib that the user viewed a sponsored message from the newsfeed.
+Request type for {@link Tdjson#viewNewsfeedSponsoredMessage}.
+*/
+export interface ViewNewsfeedSponsoredMessage {
+	'@type': 'viewNewsfeedSponsoredMessage';
+	/**
+Identifier of the sponsored message.
+*/
+	message_id: number;
+}
+
+/**
+Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the name,
+the chat photo, a mention in the sponsored message text, or the media in the sponsored message.
+Request type for {@link Tdjson#clickNewsfeedSponsoredMessage}.
+*/
+export interface ClickNewsfeedSponsoredMessage {
+	'@type': 'clickNewsfeedSponsoredMessage';
+	/**
+Identifier of the sponsored message.
+*/
+	message_id: number;
+	/**
+Pass true if the media was clicked in the sponsored message.
+*/
+	is_media_click?: boolean;
+	/**
+Pass true if the user expanded the video from the sponsored message fullscreen before the click.
+*/
+	from_fullscreen?: boolean;
+}
+
+/**
+Reports a sponsored message from the newsfeed to Telegram moderators.
+Request type for {@link Tdjson#reportNewsfeedSponsoredMessage}.
+*/
+export interface ReportNewsfeedSponsoredMessage {
+	'@type': 'reportNewsfeedSponsoredMessage';
+	/**
+Identifier of the sponsored message.
+*/
+	message_id: number;
+	/**
+Option identifier chosen by the user; leave empty for the initial request.
+*/
+	option_id: string;
+}
+
+/**
 Removes an active notification from the notification list. Needs to be called only if the notification is removed by the
 current user.
 Request type for {@link Tdjson#removeNotification}.
@@ -46552,9 +47384,9 @@ Pass true if the speech recognition is good.
 }
 
 /**
-Recognizes speech in an audio file and returns the recognized text; can be used only if
-getOption("can_recognize_speech") or speech recognition trial is available; must not be used in secret chats. The file
-must be in OGG format with the Opus codec and must have a size of up to 1 MB.
+Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech
+recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and
+must have a size of up to 1 MB.
 Request type for {@link Tdjson#recognizeSpeechInFile}.
 */
 export interface RecognizeSpeechInFile {
@@ -46586,7 +47418,8 @@ Identifier of the chat; pass 0 if none.
 Returns the newest models for on-device speech recognition supported by the given version of the speech recognition
 library, including models for speech language and voice activity detection. If the request fails or no models are
 returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an
-application update, before the first on-device speech recognition, and from application settings.
+application update, before the first on-device speech recognition, and from application settings. On-device speech
+recognition can be used only if getOption("can_recognize_speech") is true.
 Request type for {@link Tdjson#getSpeechRecognitionModels}.
 */
 export interface GetSpeechRecognitionModels {
@@ -47346,6 +48179,39 @@ Time during which the public data can be cached, in seconds; 5-3600. Pass 0 to k
 default.
 */
 	cache_time: number;
+}
+
+/**
+Edits public data of the profile widget of the bot; for bots only.
+Request type for {@link Tdjson#editBotProfileWidgetData}.
+*/
+export interface EditBotProfileWidgetData {
+	'@type': 'editBotProfileWidgetData';
+	/**
+New public data of the widget.
+*/
+	public_data: string;
+	/**
+Time during which the public data can be cached, in seconds; 5-3600. Pass 0 to keep the current value, which is 30 by
+default.
+*/
+	cache_time: number;
+}
+
+/**
+Edits data of the profile widget of the bot that is specific to a user; for bots only.
+Request type for {@link Tdjson#editBotProfileWidgetChatData}.
+*/
+export interface EditBotProfileWidgetChatData {
+	'@type': 'editBotProfileWidgetChatData';
+	/**
+Identifier of the user.
+*/
+	user_id: number;
+	/**
+New data of the widget that is specific to the user.
+*/
+	chat_data: string;
 }
 
 /**
@@ -50093,6 +50959,40 @@ Identifier of the widget message. The message must not be scheduled.
 }
 
 /**
+Sends a profile widget query to a bot and returns an answer. Returns an error with code 502 if the bot fails to answer
+the query before the query timeout expires.
+Request type for {@link Tdjson#getBotProfileWidgetQueryAnswer}.
+*/
+export interface GetBotProfileWidgetQueryAnswer {
+	'@type': 'getBotProfileWidgetQueryAnswer';
+	/**
+Identifier of the bot.
+*/
+	bot_user_id: number;
+	/**
+Type of the query.
+*/
+	query_type: WidgetQueryType;
+	/**
+Data of the query.
+*/
+	data: string;
+}
+
+/**
+Returns the current public data of the profile widget of a bot. Must be called only if the widget is visible on the
+screen and asked to poll its public data.
+Request type for {@link Tdjson#getBotProfileWidgetPublicData}.
+*/
+export interface GetBotProfileWidgetPublicData {
+	'@type': 'getBotProfileWidgetPublicData';
+	/**
+Identifier of the bot.
+*/
+	bot_user_id: number;
+}
+
+/**
 Sets the result of a shipping query; for bots only.
 Request type for {@link Tdjson#answerShippingQuery}.
 */
@@ -50481,13 +51381,23 @@ milliseconds.
 */
 	active_time_in_view_ms: number;
 	/**
-The ratio of the post height to the viewport height in 1/1000 fractions.
+The ratio of the full message height to the viewport height in 1/1000 fractions, even for message previews; 0 if the
+full message height is unknown.
 */
 	height_to_viewport_ratio_per_mille: number;
 	/**
-The ratio of the viewed post height to the full post height in 1/1000 fractions; 0-1000.
+The ratio of the viewed message height to the full message height in 1/1000 fractions; 0-1000; 0 if the full message
+height is unknown.
 */
 	seen_range_ratio_per_mille: number;
+	/**
+Source of the message view; pass null if unknown.
+*/
+	source: MessageSource;
+	/**
+The newsfeed recommendation that led to the message view; pass null if the view isn't related to a recommendation.
+*/
+	recommendation: NewsfeedRecommendation;
 }
 
 /**
@@ -51731,6 +52641,24 @@ export interface LeaveChat {
 Chat identifier.
 */
 	chat_id: number;
+}
+
+/**
+Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed. Can be
+used to join a channel to show it only in the newsfeed. Can be used only if getOption("is_newsfeed_available"). If
+getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+Request type for {@link Tdjson#toggleChatIsHiddenFromChatLists}.
+*/
+export interface ToggleChatIsHiddenFromChatLists {
+	'@type': 'toggleChatIsHiddenFromChatLists';
+	/**
+Chat identifier of the channel.
+*/
+	chat_id: number;
+	/**
+Pass true to hide the channel from chat lists; pass false to show it in chat lists.
+*/
+	is_hidden_from_chat_lists?: boolean;
 }
 
 /**
@@ -54102,6 +55030,18 @@ Call identifier.
 Call log file. Only inputFileLocal and inputFileGenerated are supported.
 */
 	log_file: InputFile;
+}
+
+/**
+Returns a model for recovery of lost packets in calls.
+Request type for {@link Tdjson#getCallPacketRecoveryModel}.
+*/
+export interface GetCallPacketRecoveryModel {
+	'@type': 'getCallPacketRecoveryModel';
+	/**
+Version of the model supported by the application; currently, 1 can be passed.
+*/
+	version: number;
 }
 
 /**
@@ -58375,9 +59315,10 @@ Pass true to accept the request; pass false to reject it.
 }
 
 /**
-Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet").
-Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is
-created only after the transaction is executed on the TON blockchain.
+Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet")
+and getOption("can_send_on_chain_gift_purchase_offers"). Returns the transaction that must be sent from the TON wallet
+of the current user to create the offer. The offer is created only after the transaction is executed on the TON
+blockchain.
 Request type for {@link Tdjson#sendGiftOnChainPurchaseOffer}.
 */
 export interface SendGiftOnChainPurchaseOffer {
@@ -58749,20 +59690,33 @@ for the gift if the gift price is in Grams.
 
 /**
 Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction.
+If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models,
+giftsForResale.symbols, and giftsForResale.backdrops is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must
+not be shown.
 Request type for {@link Tdjson#searchGiftsForResale}.
 */
 export interface SearchGiftsForResale {
 	'@type': 'searchGiftsForResale';
 	/**
-Identifier of the regular gift that was upgraded to a unique gift.
+Identifiers of the regular gifts that were upgraded to unique gifts; 1-getOption("gift_resale_search_gift_count_max")
+identifiers.
 */
-	gift_id: string;
+	gift_ids: string[];
+	/**
+Query to search for in names of models, symbols, and backdrops of the gifts; may be empty to return all gifts.
+*/
+	query: string;
 	/**
 Order in which the results will be sorted.
 */
 	order: GiftForResaleOrder;
 	/**
-Pass true to get only gifts suitable for crafting.
+Pass true to sort the results in the reverse order.
+*/
+	reverse_order?: boolean;
+	/**
+Pass true to get only gifts suitable for crafting; must be false if more than one gift identifier is specified, query is
+non-empty, or reverse_order is true.
 */
 	for_crafting?: boolean;
 	/**
@@ -58781,12 +59735,14 @@ getOption("select_gift_resale_gram_filter_by_default") is true.
 	for_grams?: boolean;
 	/**
 Pass true to get gifts sold on-chain on Fragment; may be true only if getOption("can_buy_on_chain_gifts") is true. Must
-be false if for_crafting is true or if the gift will be bought for another user or a channel chat.
+be false if for_crafting is true or if the gift will be bought for another user or a channel chat. Must be false if more
+than one gift identifier is specified, query is non-empty, or reverse_order is true.
 */
 	for_fragment?: boolean;
 	/**
 Attributes used to filter gifts. If multiple attributes of the same type are specified, then all of them are allowed. If
-no attributes of a specific type are specified, then all values for this attribute type are allowed.
+no attributes of a specific type are specified, then all values for this attribute type are allowed. Model attributes
+must not be specified if more than one gift identifier is specified.
 */
 	attributes: UpgradedGiftAttributeId[];
 	/**
@@ -59542,6 +60498,19 @@ Chat identifier.
 }
 
 /**
+Removes the spam mark from a chat that was automatically marked as spam. The chat is moved to the main chat list and its
+notification settings are reset to the default.
+Request type for {@link Tdjson#markChatAsNotSpam}.
+*/
+export interface MarkChatAsNotSpam {
+	'@type': 'markChatAsNotSpam';
+	/**
+Chat identifier.
+*/
+	chat_id: number;
+}
+
+/**
 Reports a chat to the Telegram moderators. A chat can be reported only from the chat action bar, if
 chat.can_be_reported, or if messageProperties.can_report_chat.
 Request type for {@link Tdjson#reportChat}.
@@ -59916,7 +60885,8 @@ transfer amount for a gasless transfer is getOption("ton_wallet_gasless_transfer
 /**
 Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it
 to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by
-upgradedGiftDepositInfo, giftOnChainPurchaseOfferTransaction, and GiftOnChainSaleTransaction objects.
+GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction, tonWalletStakingTransaction, and
+upgradedGiftDepositInfo objects.
 Request type for {@link Tdjson#sendTonWalletTransaction}.
 */
 export interface SendTonWalletTransaction {
@@ -60024,6 +60994,54 @@ string to use the default background. The NFT must correspond to an upgraded gif
 == true.
 */
 	background_nft_address: string;
+}
+
+/**
+Returns information about staking of TON Grams from the TON wallet of the current user; can be used only if
+getOption("can_use_ton_wallet_staking"). The information may be up to 2 minutes old. The method must be called again 3-5
+seconds after a staking transaction is sent.
+Request type for {@link Tdjson#getTonWalletStakingInfo}.
+*/
+export interface GetTonWalletStakingInfo {
+	'@type': 'getTonWalletStakingInfo';
+
+}
+
+/**
+Returns a transaction for staking of TON Grams from the TON wallet of the current user; can be used only if
+getOption("can_use_ton_wallet_staking"). The staked amount is 1000000000 less than the amount attached to the
+transaction; the rest will be returned to the wallet.
+Request type for {@link Tdjson#getTonWalletStakeTransaction}.
+*/
+export interface GetTonWalletStakeTransaction {
+	'@type': 'getTonWalletStakeTransaction';
+	/**
+The amount to be attached to the transaction, in the smallest units of TON Grams; must be greater than 1000000000.
+Ignored if stake_all is true.
+*/
+	amount: string;
+	/**
+Pass true to stake the whole balance of the wallet except the amount reserved for a future withdrawal.
+*/
+	stake_all?: boolean;
+}
+
+/**
+Returns a transaction for withdrawal of staked TON Grams to the TON wallet of the current user; can be used only if
+getOption("can_use_ton_wallet_staking"). The withdrawn TON Grams are either received immediately or added to
+tonWalletStakingInfo.pending_amount and received automatically after the end of the current staking round.
+Request type for {@link Tdjson#getTonWalletUnstakeTransaction}.
+*/
+export interface GetTonWalletUnstakeTransaction {
+	'@type': 'getTonWalletUnstakeTransaction';
+	/**
+The amount to withdraw, in the smallest units of TON Grams. Ignored if withdraw_all is true.
+*/
+	amount: string;
+	/**
+Pass true to withdraw all staked TON Grams.
+*/
+	withdraw_all?: boolean;
 }
 
 /**
@@ -62612,10 +63630,21 @@ export type Request =
 	| ProcessCommunityAddChatRequests
 	| ToggleCommunityAreChatsCollapsed
 	| ToggleCommunityMemberIsBanned
+	| SetCommunityMemberAdministratorRights
 	| GetCommunityMemberChats
+	| GetCommunityAdministrators
+	| GetCommunityBannedMembers
 	| DeleteCommunity
 	| GetGroupsInCommon
 	| GetChatHistory
+	| GetNewsfeed
+	| ReadNewsfeed
+	| GetRecommendedNewsfeed
+	| SearchRecommendedNewsfeed
+	| GetNewsfeedInterestCategories
+	| SetNewsfeedInterestCategories
+	| SetNewsfeedMessageInterest
+	| SendNewsfeedEvent
 	| GetMessageThreadHistory
 	| DeleteChatHistory
 	| DeleteChat
@@ -62654,6 +63683,10 @@ export type Request =
 	| ViewVideoMessageAdvertisement
 	| ClickVideoMessageAdvertisement
 	| ReportVideoMessageAdvertisement
+	| GetNewsfeedSponsoredMessages
+	| ViewNewsfeedSponsoredMessage
+	| ClickNewsfeedSponsoredMessage
+	| ReportNewsfeedSponsoredMessage
 	| RemoveNotification
 	| RemoveNotificationGroup
 	| GetMessageLink
@@ -62712,6 +63745,8 @@ export type Request =
 	| EditInlineMessageReplyMarkup
 	| EditInlineMessageWidgetData
 	| EditWidgetData
+	| EditBotProfileWidgetData
+	| EditBotProfileWidgetChatData
 	| EditEphemeralMessage
 	| EditEphemeralMessageCaption
 	| ReplyToCallbackQueryWithEphemeralMessage
@@ -62851,6 +63886,8 @@ export type Request =
 	| AnswerWidgetQuery
 	| GetWidgetQueryAnswer
 	| GetWidgetPublicData
+	| GetBotProfileWidgetQueryAnswer
+	| GetBotProfileWidgetPublicData
 	| AnswerShippingQuery
 	| AnswerPreCheckoutQuery
 	| SetGameScore
@@ -62944,6 +63981,7 @@ export type Request =
 	| UnpinAllChatMessages
 	| JoinChat
 	| LeaveChat
+	| ToggleChatIsHiddenFromChatLists
 	| AddChatMember
 	| AddChatMembers
 	| SetChatMemberStatus
@@ -63073,6 +64111,7 @@ export type Request =
 	| SendCallRating
 	| SendCallDebugInformation
 	| SendCallLog
+	| GetCallPacketRecoveryModel
 	| GetVideoChatAvailableParticipants
 	| SetVideoChatDefaultParticipant
 	| CreateVideoChat
@@ -63410,6 +64449,7 @@ export type Request =
 	| SetDefaultMessageAutoDeleteTime
 	| GetDefaultMessageAutoDeleteTime
 	| RemoveChatActionBar
+	| MarkChatAsNotSpam
 	| ReportChat
 	| ReportChatPhoto
 	| ReportMessageReactions
@@ -63439,6 +64479,9 @@ export type Request =
 	| GetTonWalletNfts
 	| GetTonWalletCardBackgroundGiftCollectionNames
 	| SetTonWalletCardStickers
+	| GetTonWalletStakingInfo
+	| GetTonWalletStakeTransaction
+	| GetTonWalletUnstakeTransaction
 	| GetTonConnectSessions
 	| CreateTonConnectSession
 	| SetTonConnectSessionWalletClientId
@@ -64972,6 +66015,17 @@ required.
 	}
 
 	/**
+Changes administrator rights of a user in a community; requires can_promote_members administrator right in the
+community.
+*/
+	async setCommunityMemberAdministratorRights(options: Omit<SetCommunityMemberAdministratorRights, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setCommunityMemberAdministratorRights',
+		});
+	}
+
+	/**
 Returns chats in a community that were joined by a member of the community; requires can_ban_members administrator right
 in the community. Can be used to show chats that will be affected by the member ban.
 */
@@ -64979,6 +66033,26 @@ in the community. Can be used to show chats that will be affected by the member 
 		return this._request({
 			...options,
 			'@type': 'getCommunityMemberChats',
+		});
+	}
+
+	/**
+Returns the list of administrators of a community; requires administrator privileges in the community.
+*/
+	async getCommunityAdministrators(options: Omit<GetCommunityAdministrators, '@type'>): Promise<CommunityAdministrators> {
+		return this._request({
+			...options,
+			'@type': 'getCommunityAdministrators',
+		});
+	}
+
+	/**
+Returns members banned in a community; requires can_ban_members administrator right in the community.
+*/
+	async getCommunityBannedMembers(options: Omit<GetCommunityBannedMembers, '@type'>): Promise<CommunityBannedMembers> {
+		return this._request({
+			...options,
+			'@type': 'getCommunityBannedMembers',
 		});
 	}
 
@@ -65011,6 +66085,94 @@ only_local is true.
 		return this._request({
 			...options,
 			'@type': 'getChatHistory',
+		});
+	}
+
+	/**
+Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels
+joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder.
+Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can
+be used only by Telegram Premium users.
+*/
+	async getNewsfeed(options: Omit<GetNewsfeed, '@type'>): Promise<Messages> {
+		return this._request({
+			...options,
+			'@type': 'getNewsfeed',
+		});
+	}
+
+	/**
+Marks messages in the newsfeed as read up to the specified position.
+*/
+	async readNewsfeed(options: Omit<ReadNewsfeed, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'readNewsfeed',
+		});
+	}
+
+	/**
+Returns recommended messages from channels for the newsfeed. Can be used only if getOption("is_newsfeed_available"). If
+getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+*/
+	async getRecommendedNewsfeed(options: Omit<GetRecommendedNewsfeed, '@type'>): Promise<NewsfeedRecommendations> {
+		return this._request({
+			...options,
+			'@type': 'getRecommendedNewsfeed',
+		});
+	}
+
+	/**
+Returns recommended messages from channels for the newsfeed that are relevant to a query. Can be used only if
+getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by
+Telegram Premium users.
+*/
+	async searchRecommendedNewsfeed(options: Omit<SearchRecommendedNewsfeed, '@type'>): Promise<NewsfeedRecommendations> {
+		return this._request({
+			...options,
+			'@type': 'searchRecommendedNewsfeed',
+		});
+	}
+
+	/**
+Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories
+chosen by the current user.
+*/
+	async getNewsfeedInterestCategories(): Promise<NewsfeedInterestCategories> {
+		return this._request({
+			'@type': 'getNewsfeedInterestCategories',
+		});
+	}
+
+	/**
+Changes the list of interest categories chosen by the current user, which are used to recommend messages for the
+newsfeed.
+*/
+	async setNewsfeedInterestCategories(options: Omit<SetNewsfeedInterestCategories, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setNewsfeedInterestCategories',
+		});
+	}
+
+	/**
+Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information
+is used to improve recommendations.
+*/
+	async setNewsfeedMessageInterest(options: Omit<SetNewsfeedMessageInterest, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setNewsfeedMessageInterest',
+		});
+	}
+
+	/**
+Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server.
+*/
+	async sendNewsfeedEvent(options: Omit<SendNewsfeedEvent, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'sendNewsfeedEvent',
 		});
 	}
 
@@ -65427,6 +66589,50 @@ Reports a video message advertisement to Telegram moderators.
 	}
 
 	/**
+Returns sponsored messages to be shown in the newsfeed. If all received sponsored messages were shown, then the method
+must be called again to receive more sponsored messages. If no sponsored messages were received, then the method must
+not be called again until the newsfeed is reopened. If no sponsored message was shown before the end of the newsfeed,
+then the first one must be shown after the last message.
+*/
+	async getNewsfeedSponsoredMessages(options: Omit<GetNewsfeedSponsoredMessages, '@type'>): Promise<NewsfeedSponsoredMessages> {
+		return this._request({
+			...options,
+			'@type': 'getNewsfeedSponsoredMessages',
+		});
+	}
+
+	/**
+Informs TDLib that the user viewed a sponsored message from the newsfeed.
+*/
+	async viewNewsfeedSponsoredMessage(options: Omit<ViewNewsfeedSponsoredMessage, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'viewNewsfeedSponsoredMessage',
+		});
+	}
+
+	/**
+Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the name,
+the chat photo, a mention in the sponsored message text, or the media in the sponsored message.
+*/
+	async clickNewsfeedSponsoredMessage(options: Omit<ClickNewsfeedSponsoredMessage, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'clickNewsfeedSponsoredMessage',
+		});
+	}
+
+	/**
+Reports a sponsored message from the newsfeed to Telegram moderators.
+*/
+	async reportNewsfeedSponsoredMessage(options: Omit<ReportNewsfeedSponsoredMessage, '@type'>): Promise<ReportSponsoredResult> {
+		return this._request({
+			...options,
+			'@type': 'reportNewsfeedSponsoredMessage',
+		});
+	}
+
+	/**
 Removes an active notification from the notification list. Needs to be called only if the notification is removed by the
 current user.
 */
@@ -65706,9 +66912,9 @@ Rates recognized speech in a video note or a voice note message.
 	}
 
 	/**
-Recognizes speech in an audio file and returns the recognized text; can be used only if
-getOption("can_recognize_speech") or speech recognition trial is available; must not be used in secret chats. The file
-must be in OGG format with the Opus codec and must have a size of up to 1 MB.
+Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a speech
+recognition trial is available; must not be used in secret chats. The file must be in OGG format with the Opus codec and
+must have a size of up to 1 MB.
 */
 	async recognizeSpeechInFile(options: Omit<RecognizeSpeechInFile, '@type'>): Promise<Text> {
 		return this._request({
@@ -65731,7 +66937,8 @@ Returns the 1-3 most probable languages of speech in voice notes.
 Returns the newest models for on-device speech recognition supported by the given version of the speech recognition
 library, including models for speech language and voice activity detection. If the request fails or no models are
 returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an
-application update, before the first on-device speech recognition, and from application settings.
+application update, before the first on-device speech recognition, and from application settings. On-device speech
+recognition can be used only if getOption("can_recognize_speech") is true.
 */
 	async getSpeechRecognitionModels(options: Omit<GetSpeechRecognitionModels, '@type'>): Promise<SpeechRecognitionModels> {
 		return this._request({
@@ -66047,6 +67254,26 @@ Edits public data of a shared widget created by the bot; for bots only.
 		return this._request({
 			...options,
 			'@type': 'editWidgetData',
+		});
+	}
+
+	/**
+Edits public data of the profile widget of the bot; for bots only.
+*/
+	async editBotProfileWidgetData(options: Omit<EditBotProfileWidgetData, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'editBotProfileWidgetData',
+		});
+	}
+
+	/**
+Edits data of the profile widget of the bot that is specific to a user; for bots only.
+*/
+	async editBotProfileWidgetChatData(options: Omit<EditBotProfileWidgetChatData, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'editBotProfileWidgetChatData',
 		});
 	}
 
@@ -67498,6 +68725,28 @@ poll its public data.
 	}
 
 	/**
+Sends a profile widget query to a bot and returns an answer. Returns an error with code 502 if the bot fails to answer
+the query before the query timeout expires.
+*/
+	async getBotProfileWidgetQueryAnswer(options: Omit<GetBotProfileWidgetQueryAnswer, '@type'>): Promise<WidgetQueryAnswer> {
+		return this._request({
+			...options,
+			'@type': 'getBotProfileWidgetQueryAnswer',
+		});
+	}
+
+	/**
+Returns the current public data of the profile widget of a bot. Must be called only if the widget is visible on the
+screen and asked to poll its public data.
+*/
+	async getBotProfileWidgetPublicData(options: Omit<GetBotProfileWidgetPublicData, '@type'>): Promise<WidgetPublicData> {
+		return this._request({
+			...options,
+			'@type': 'getBotProfileWidgetPublicData',
+		});
+	}
+
+	/**
 Sets the result of a shipping query; for bots only.
 */
 	async answerShippingQuery(options: Omit<AnswerShippingQuery, '@type'>): Promise<Ok> {
@@ -68466,6 +69715,18 @@ Removes the current user from chat members. Private and secret chats can't be le
 		return this._request({
 			...options,
 			'@type': 'leaveChat',
+		});
+	}
+
+	/**
+Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed. Can be
+used to join a channel to show it only in the newsfeed. Can be used only if getOption("is_newsfeed_available"). If
+getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+*/
+	async toggleChatIsHiddenFromChatLists(options: Omit<ToggleChatIsHiddenFromChatLists, '@type'>): Promise<ChatJoinResult> {
+		return this._request({
+			...options,
+			'@type': 'toggleChatIsHiddenFromChatLists',
 		});
 	}
 
@@ -69810,6 +71071,16 @@ Sends a log file for a call to Telegram servers.
 		return this._request({
 			...options,
 			'@type': 'sendCallLog',
+		});
+	}
+
+	/**
+Returns a model for recovery of lost packets in calls.
+*/
+	async getCallPacketRecoveryModel(options: Omit<GetCallPacketRecoveryModel, '@type'>): Promise<CallPacketRecoveryModel> {
+		return this._request({
+			...options,
+			'@type': 'getCallPacketRecoveryModel',
 		});
 	}
 
@@ -72569,9 +73840,10 @@ Handles a pending gift purchase offer.
 	}
 
 	/**
-Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet").
-Returns the transaction that must be sent from the TON wallet of the current user to create the offer. The offer is
-created only after the transaction is executed on the TON blockchain.
+Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if getOption("can_use_ton_wallet")
+and getOption("can_send_on_chain_gift_purchase_offers"). Returns the transaction that must be sent from the TON wallet
+of the current user to create the offer. The offer is created only after the transaction is executed on the TON
+blockchain.
 */
 	async sendGiftOnChainPurchaseOffer(options: Omit<SendGiftOnChainPurchaseOffer, '@type'>): Promise<GiftOnChainPurchaseOfferTransaction> {
 		return this._request({
@@ -72783,6 +74055,9 @@ upgradedGift.uses_on_chain_resale is false.
 
 	/**
 Returns upgraded gifts that can be bought from other owners using sendResoldGift or getGiftOnChainPurchaseTransaction.
+If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models,
+giftsForResale.symbols, and giftsForResale.backdrops is upgradedGiftAttributeRarityPerMille with per_mille == 0 and must
+not be shown.
 */
 	async searchGiftsForResale(options: Omit<SearchGiftsForResale, '@type'>): Promise<GiftsForResale> {
 		return this._request({
@@ -73324,6 +74599,17 @@ Removes a chat action bar without any other action.
 	}
 
 	/**
+Removes the spam mark from a chat that was automatically marked as spam. The chat is moved to the main chat list and its
+notification settings are reset to the default.
+*/
+	async markChatAsNotSpam(options: Omit<MarkChatAsNotSpam, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'markChatAsNotSpam',
+		});
+	}
+
+	/**
 Reports a chat to the Telegram moderators. A chat can be reported only from the chat action bar, if
 chat.can_be_reported, or if messageProperties.can_report_chat.
 */
@@ -73556,7 +74842,8 @@ Sends TON Grams from the user's TON wallet; can be used only if getOption("can_u
 	/**
 Sends a transaction signed by the application from the TON wallet of the current user without adding a message about it
 to any chat; can be used only if getOption("can_use_ton_wallet"). Use the method to send transactions described by
-upgradedGiftDepositInfo, giftOnChainPurchaseOfferTransaction, and GiftOnChainSaleTransaction objects.
+GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction, tonWalletStakingTransaction, and
+upgradedGiftDepositInfo objects.
 */
 	async sendTonWalletTransaction(options: Omit<SendTonWalletTransaction, '@type'>): Promise<TonWalletTransferResult> {
 		return this._request({
@@ -73626,6 +74913,41 @@ NFT leaves the wallet or the wallet is replaced. Returns the updated card.
 		return this._request({
 			...options,
 			'@type': 'setTonWalletCardStickers',
+		});
+	}
+
+	/**
+Returns information about staking of TON Grams from the TON wallet of the current user; can be used only if
+getOption("can_use_ton_wallet_staking"). The information may be up to 2 minutes old. The method must be called again 3-5
+seconds after a staking transaction is sent.
+*/
+	async getTonWalletStakingInfo(): Promise<TonWalletStakingInfo> {
+		return this._request({
+			'@type': 'getTonWalletStakingInfo',
+		});
+	}
+
+	/**
+Returns a transaction for staking of TON Grams from the TON wallet of the current user; can be used only if
+getOption("can_use_ton_wallet_staking"). The staked amount is 1000000000 less than the amount attached to the
+transaction; the rest will be returned to the wallet.
+*/
+	async getTonWalletStakeTransaction(options: Omit<GetTonWalletStakeTransaction, '@type'>): Promise<TonWalletStakingTransaction> {
+		return this._request({
+			...options,
+			'@type': 'getTonWalletStakeTransaction',
+		});
+	}
+
+	/**
+Returns a transaction for withdrawal of staked TON Grams to the TON wallet of the current user; can be used only if
+getOption("can_use_ton_wallet_staking"). The withdrawn TON Grams are either received immediately or added to
+tonWalletStakingInfo.pending_amount and received automatically after the end of the current staking round.
+*/
+	async getTonWalletUnstakeTransaction(options: Omit<GetTonWalletUnstakeTransaction, '@type'>): Promise<TonWalletStakingTransaction> {
+		return this._request({
+			...options,
+			'@type': 'getTonWalletUnstakeTransaction',
 		});
 	}
 
