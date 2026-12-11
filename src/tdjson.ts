@@ -10189,7 +10189,7 @@ it is the same photo as in user.profile_photo and chat.photo. This photo isn't r
 */
 	public_photo: ChatPhoto;
 	/**
-Identifier of the community to which the chat with the bot was added; for bots only.
+Identifier of the community to which the bot was added; 0 if none.
 */
 	community_id: number;
 	/**
