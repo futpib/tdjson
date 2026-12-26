@@ -346,6 +346,17 @@ entities. All other entities can't contain each other.
 }
 
 /**
+Contains a list of formatted texts.
+*/
+export interface FormattedTexts {
+	'@type': 'formattedTexts';
+	/**
+List of formatted texts.
+*/
+	texts: FormattedText[];
+}
+
+/**
 Describes a message with rich formatting.
 */
 export interface RichMessage {
@@ -8140,6 +8151,21 @@ Grams.
 Point in time (Unix timestamp) when the current staking round ends.
 */
 	round_close_date: number;
+	/**
+Expected profit from the current staking position in a day at the current rate, in the smallest units of TON Grams; -1
+if unknown.
+*/
+	expected_daily_profit_amount: string;
+	/**
+Expected profit from the current staking position in 30 days at the current rate, in the smallest units of TON Grams; -1
+if unknown.
+*/
+	expected_monthly_profit_amount: string;
+	/**
+Total profit received from staking for all time, including the current position and the pending amount, in the smallest
+units of TON Grams; -1 if unknown.
+*/
+	total_profit_amount: string;
 }
 
 /**
@@ -10189,7 +10215,7 @@ it is the same photo as in user.profile_photo and chat.photo. This photo isn't r
 */
 	public_photo: ChatPhoto;
 	/**
-Identifier of the community to which the chat with the bot was added; for bots only.
+Identifier of the community to which the bot was added; 0 if none.
 */
 	community_id: number;
 	/**
@@ -12654,6 +12680,21 @@ Identifier that uniquely corresponds to the chat to which the message was sent; 
 }
 
 /**
+Contains identifiers of a message and the chat to which the message belongs.
+*/
+export interface MessageFullId {
+	'@type': 'messageFullId';
+	/**
+Chat identifier.
+*/
+	chat_id: number;
+	/**
+Message identifier.
+*/
+	message_id: number;
+}
+
+/**
 Contains a list of messages.
 */
 export interface Messages {
@@ -12938,6 +12979,75 @@ Identifiers of the interest categories chosen by the current user.
 }
 
 /**
+Contains settings of the newsfeed.
+*/
+export interface NewsfeedSettings {
+	'@type': 'newsfeedSettings';
+	/**
+True, if messages from archived channels aren't included in the newsfeed returned by getNewsfeed.
+*/
+	exclude_archived_chats?: boolean;
+	/**
+Identifiers of chat folders, messages from channels of which are included in the newsfeed returned by getNewsfeed; if
+empty, then messages from all joined channels are included. Messages from channels hidden from chat lists are always
+included.
+*/
+	chat_folder_ids: number[];
+	/**
+True, if the recommended newsfeed was selected by the user last time; otherwise, the newsfeed returned by getNewsfeed
+was selected.
+*/
+	is_recommended_newsfeed_selected?: boolean;
+	/**
+True, if messages in the newsfeed must be shown in an expanded view with larger media.
+*/
+	use_expanded_view?: boolean;
+	/**
+Language code of the language to which messages in the recommended newsfeed must be automatically translated; empty if
+the messages must not be translated automatically.
+*/
+	recommended_newsfeed_translation_language_code: string;
+	/**
+Language codes of languages, messages in which must not be translated automatically in the recommended newsfeed.
+*/
+	recommended_newsfeed_do_not_translate_language_codes: string[];
+}
+
+/**
+Describes a channel chat hidden from the recommended newsfeed.
+*/
+export interface NewsfeedHiddenChat {
+	'@type': 'newsfeedHiddenChat';
+	/**
+Chat identifier of the channel.
+*/
+	chat_id: number;
+	/**
+Point in time (Unix timestamp) when the chat was hidden.
+*/
+	hide_date: number;
+}
+
+/**
+Contains a list of channel chats hidden from the recommended newsfeed.
+*/
+export interface NewsfeedHiddenChats {
+	'@type': 'newsfeedHiddenChats';
+	/**
+Approximate total number of chats found.
+*/
+	total_count: number;
+	/**
+List of the hidden chats.
+*/
+	chats: NewsfeedHiddenChat[];
+	/**
+The offset for the next request. If empty, then there are no more results.
+*/
+	next_offset: string;
+}
+
+/**
 Describes an action with a message or a chat from the newsfeed that can't be observed by the server.
 Subtype of {@link NewsfeedAction}.
 */
@@ -12978,15 +13088,6 @@ Type of the opened file; must be one of fileTypeAnimation, fileTypeAudio, fileTy
 fileTypeVideo, fileTypeVideoNote, or fileTypeVoiceNote.
 */
 	file_type: FileType;
-}
-
-/**
-The chat was hidden in the newsfeed.
-Subtype of {@link NewsfeedAction}.
-*/
-export interface NewsfeedActionHideChat {
-	'@type': 'newsfeedActionHideChat';
-
 }
 
 /**
@@ -27642,6 +27743,10 @@ The file with the model for speech language detection; may be null if none.
 The file with the model for voice activity detection; may be null if none.
 */
 	voice_activity_detection_model: Document;
+	/**
+The file with the model for splitting of recognized text into paragraphs; may be null if none.
+*/
+	paragraph_splitting_model: Document;
 }
 
 /**
@@ -33678,6 +33783,184 @@ Number of days of inactivity before sessions will automatically be terminated; 1
 }
 
 /**
+Describes the state of binding of the SIM card with the phone number of the account to a session.
+*/
+export interface SimBindingState {
+	'@type': 'simBindingState';
+	/**
+True, if binding of the SIM card is required for the account. If false, then the interface for SIM card binding must not
+be shown.
+*/
+	is_required?: boolean;
+	/**
+True, if the SIM card is bound to a session of the account.
+*/
+	is_bound?: boolean;
+	/**
+True, if the SIM card is bound to the current session. Other sessions of the account follow the state of the primary
+session.
+*/
+	is_current_session_primary?: boolean;
+	/**
+True, if the bound SIM card couldn't be identified unambiguously or was bound using a weak proof.
+*/
+	is_weak?: boolean;
+	/**
+Point in time (Unix timestamp) until which the current verification of the SIM card is valid; 0 if unknown.
+*/
+	expiration_date: number;
+	/**
+True, if the session can't be used until the SIM card is verified in the primary session. Most requests will be
+postponed until the restriction is lifted. The app must show a screen asking to verify the SIM card on the primary
+device.
+*/
+	is_restricted?: boolean;
+}
+
+/**
+Contains information about the SIM card in the device.
+*/
+export interface SimInfo {
+	'@type': 'simInfo';
+	/**
+Identifier of the subscription of the SIM card on Android; 0 if unknown. The identifier changes when the SIM card is
+replaced.
+*/
+	subscription_id: number;
+	/**
+True, if the subscription of the SIM card couldn't be identified unambiguously, for example, because there are multiple
+SIM cards in the device.
+*/
+	is_ambiguous?: boolean;
+	/**
+Name of the carrier of the SIM card; may be empty if unknown.
+*/
+	carrier: string;
+	/**
+Token received from the system API for verification of the SIM card on iOS; may be empty if unknown.
+*/
+	ios_token: string;
+}
+
+/**
+Describes a subscription of a SIM card in the device for a diagnostic event.
+*/
+export interface SimBindingDiagnosticSubscription {
+	'@type': 'simBindingDiagnosticSubscription';
+	/**
+Identifier of the subscription.
+*/
+	subscription_id: number;
+	/**
+0-based index of the SIM card slot; 0-7; pass -1 if unknown.
+*/
+	slot_index: number;
+	/**
+State of the SIM card as returned by the system API; pass -1 if unknown.
+*/
+	sim_state: number;
+	/**
+Mobile country code and mobile network code of the home network of the SIM card; 5-6 digits; pass an empty string if
+unknown.
+*/
+	home_mobile_network_code: string;
+}
+
+/**
+Describes a diagnostic event for SIM card binding.
+*/
+export interface SimBindingDiagnosticEvent {
+	'@type': 'simBindingDiagnosticEvent';
+	/**
+Unique identifier of the event; exactly 16 lowercase hexadecimal characters. The identifier must be kept the same when
+the event is sent again.
+*/
+	id: string;
+	/**
+Identifier of a group of related events in the same format as the identifier of the event; pass an empty string if none.
+*/
+	correlation_id: string;
+	/**
+Reason for the event; one of "foreground", "resume", "subscription_changed", "background", "bind", "recovery", "login",
+"logout".
+*/
+	trigger: string;
+	/**
+Type of the network used by the device; one of "wifi", "cellular", "offline", "other".
+*/
+	network_type: string;
+	/**
+Point in time (Unix timestamp) when the event happened according to the device clock.
+*/
+	date: number;
+	/**
+Current subscriptions of SIM cards in the device; up to 8. Pass an empty list if unknown.
+*/
+	subscriptions: SimBindingDiagnosticSubscription[];
+	/**
+Number of active subscriptions of SIM cards in the device; 0-8; pass -1 if unknown. Must be non-negative if
+subscriptions are unknown.
+*/
+	active_subscription_count: number;
+	/**
+The duration of the application being in the background, in seconds; 0-31536000; pass -1 if unknown.
+*/
+	background_duration: number;
+	/**
+The duration of the check of the SIM card in the device, in milliseconds; 0-3600000; pass -1 if unknown.
+*/
+	check_duration: number;
+	/**
+Result of the check of the SIM card; one of "bound_ready", "bound_missing", "different_subscription", "no_subscription",
+"permission_missing", "cached_server_state", "api_error", "other"; pass an empty string if unknown.
+*/
+	reason: string;
+	/**
+Event in the application interface; one of "main_shown", "verify_shown", "cleared_auto", "cleared_tap", "stuck"; pass an
+empty string if unknown.
+*/
+	interface_event: string;
+	/**
+Identifier of the subscription of the SIM card bound to the session as known to the application; 0 if unknown.
+*/
+	local_bound_subscription_id: number;
+	/**
+Type of entering of the code for SIM card binding; one of "auto", "manual", "none"; pass an empty string if unknown.
+*/
+	code_entry_type: string;
+	/**
+Result of SMS Retriever API usage; one of "received", "timeout", "not_started", "error"; pass an empty string if
+unknown.
+*/
+	sms_retriever_result: string;
+	/**
+Status of an SMS Retriever API error; up to 32 characters; pass an empty string if unknown.
+*/
+	sms_retriever_error: string;
+	/**
+Age of the state of SIM card binding cached by the application, in seconds; 0-31536000; pass -1 if unknown.
+*/
+	cached_state_age: number;
+	/**
+Result of the last request to the server; one of "ok", "restricted", or "error:<CODE>"; up to 40 characters; pass an
+empty string if unknown.
+*/
+	last_server_outcome: string;
+	/**
+True, if the SIM card was present in the device according to the check.
+*/
+	is_sim_present?: boolean;
+	/**
+True, if the SIM card was changed according to the check.
+*/
+	is_sim_changed?: boolean;
+	/**
+Information about the SIM card in the device; pass null if unknown. The field ios_token must be empty.
+*/
+	sim_info: SimInfo;
+}
+
+/**
 Contains information about an unconfirmed session.
 */
 export interface UnconfirmedSession {
@@ -38533,13 +38816,21 @@ Subtype of {@link Update}.
 export interface UpdateNewsfeedReadPosition {
 	'@type': 'updateNewsfeedReadPosition';
 	/**
-Identifier of the chat folder to which the newsfeed belongs; 0 for the newsfeed of all joined channels.
-*/
-	chat_folder_id: number;
-	/**
 The new position of the last read message.
 */
 	read_position: NewsfeedPosition;
+}
+
+/**
+Settings of the newsfeed have changed.
+Subtype of {@link Update}.
+*/
+export interface UpdateNewsfeedSettings {
+	'@type': 'updateNewsfeedSettings';
+	/**
+The new settings.
+*/
+	settings: NewsfeedSettings;
 }
 
 /**
@@ -40089,6 +40380,18 @@ The unconfirmed session; may be null if none.
 The total number of unconfirmed sessions.
 */
 	unconfirmed_session_count: number;
+}
+
+/**
+The state of binding of the SIM card to a session has changed.
+Subtype of {@link Update}.
+*/
+export interface UpdateSimBindingState {
+	'@type': 'updateSimBindingState';
+	/**
+The new state.
+*/
+	state: SimBindingState;
 }
 
 /**
@@ -41903,7 +42206,6 @@ export type NewsfeedAction =
 	| NewsfeedActionCopyMessageLink
 	| NewsfeedActionOpenLink
 	| NewsfeedActionOpenMedia
-	| NewsfeedActionHideChat
 	| NewsfeedActionOpenChat
 	| NewsfeedActionOpenMessage
 	| NewsfeedActionOpenInstantView;
@@ -43472,6 +43774,7 @@ export type Update =
 	| UpdateChatHasWelcomeMessages
 	| UpdateChatFolders
 	| UpdateNewsfeedReadPosition
+	| UpdateNewsfeedSettings
 	| UpdateChatOnlineMemberCount
 	| UpdateSavedMessagesTopic
 	| UpdateSavedMessagesTopicCount
@@ -43563,6 +43866,7 @@ export type Update =
 	| UpdateAgeVerificationParameters
 	| UpdateTermsOfService
 	| UpdateUnconfirmedSession
+	| UpdateSimBindingState
 	| UpdateAttachmentMenuBots
 	| UpdateWebAppMessageSent
 	| UpdateActiveEmojiReactions
@@ -45814,19 +46118,14 @@ Pass true to get only messages that are available without sending network reques
 }
 
 /**
-Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels
-joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder.
-Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can
-be used only by Telegram Premium users.
+Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from the channels
+chosen in newsfeedSettings, including the channels hidden from chat lists. Can be used only if
+getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by
+Telegram Premium users.
 Request type for {@link Tdjson#getNewsfeed}.
 */
 export interface GetNewsfeed {
 	'@type': 'getNewsfeed';
-	/**
-Identifier of the chat folder from whose channels messages must be returned; pass 0 to get messages from all joined
-channels.
-*/
-	chat_folder_id: number;
 	/**
 Position of the message starting from which messages must be returned; pass null to get results from the newest message.
 Ignored if from_read_position is true.
@@ -45855,10 +46154,6 @@ Request type for {@link Tdjson#readNewsfeed}.
 */
 export interface ReadNewsfeed {
 	'@type': 'readNewsfeed';
-	/**
-Identifier of the chat folder whose newsfeed is read; pass 0 to read the newsfeed of all joined channels.
-*/
-	chat_folder_id: number;
 	/**
 Position of the last read message in the newsfeed.
 */
@@ -45924,6 +46219,123 @@ Identifiers of the chosen interest categories; replaces the previously chosen ca
 }
 
 /**
+Changes the channels, messages from which are returned by getNewsfeed.
+Request type for {@link Tdjson#setNewsfeedSources}.
+*/
+export interface SetNewsfeedSources {
+	'@type': 'setNewsfeedSources';
+	/**
+Pass true to exclude messages from archived channels.
+*/
+	exclude_archived_chats?: boolean;
+	/**
+Identifiers of chat folders, messages from channels of which must be returned; pass an empty list to return messages
+from all joined channels.
+*/
+	chat_folder_ids: number[];
+}
+
+/**
+Changes the newsfeed tab selected by the user. Must be called only if the user explicitly selected the tab.
+Request type for {@link Tdjson#setNewsfeedRecommendedTabSelected}.
+*/
+export interface SetNewsfeedRecommendedTabSelected {
+	'@type': 'setNewsfeedRecommendedTabSelected';
+	/**
+Pass true if the recommended newsfeed was selected; pass false if the newsfeed returned by getNewsfeed was selected.
+*/
+	is_selected?: boolean;
+}
+
+/**
+Changes whether messages in the newsfeed are shown in an expanded view with larger media.
+Request type for {@link Tdjson#setNewsfeedExpandedView}.
+*/
+export interface SetNewsfeedExpandedView {
+	'@type': 'setNewsfeedExpandedView';
+	/**
+Pass true to show messages in the expanded view.
+*/
+	use_expanded_view?: boolean;
+}
+
+/**
+Changes settings of automatic translation of messages in the recommended newsfeed.
+Request type for {@link Tdjson#setRecommendedNewsfeedTranslationSettings}.
+*/
+export interface SetRecommendedNewsfeedTranslationSettings {
+	'@type': 'setRecommendedNewsfeedTranslationSettings';
+	/**
+Language code of the language to which messages must be translated automatically; pass an empty string to disable
+automatic translation.
+*/
+	language_code: string;
+	/**
+Language codes of languages, messages in which must not be translated automatically; replaces the previous list.
+*/
+	do_not_translate_language_codes: string[];
+}
+
+/**
+Returns the list of channel chats hidden from the recommended newsfeed in reverse chronological order of their hiding.
+Request type for {@link Tdjson#getNewsfeedHiddenChats}.
+*/
+export interface GetNewsfeedHiddenChats {
+	'@type': 'getNewsfeedHiddenChats';
+	/**
+Query to search for in titles and usernames of the chats; pass an empty string to return all hidden chats.
+*/
+	query: string;
+	/**
+Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of
+results.
+*/
+	offset: string;
+	/**
+The maximum number of chats to be returned; up to 100.
+*/
+	limit: number;
+}
+
+/**
+Changes whether a channel chat is hidden from the recommended newsfeed, including search results. The newsfeed returned
+by getNewsfeed isn't affected.
+Request type for {@link Tdjson#setNewsfeedChatIsHidden}.
+*/
+export interface SetNewsfeedChatIsHidden {
+	'@type': 'setNewsfeedChatIsHidden';
+	/**
+Chat identifier of the channel.
+*/
+	chat_id: number;
+	/**
+Pass true to hide the chat; pass false to unhide the chat. Messages from an unhidden chat may not appear in the
+recommended newsfeed immediately. There can be up to 1000 hidden chats.
+*/
+	is_hidden?: boolean;
+}
+
+/**
+Extracts texts or captions of the given messages from channel chats and translates them to the given language. Returns
+translated texts in the same order; an empty text is returned for unavailable messages and messages without text. Use
+the method to translate messages from the recommended newsfeed.
+Request type for {@link Tdjson#translateNewsfeedMessages}.
+*/
+export interface TranslateNewsfeedMessages {
+	'@type': 'translateNewsfeedMessages';
+	/**
+Identifiers of the messages to translate; up to 20 messages with up to 32000 characters in total. The messages can
+belong to different chats.
+*/
+	message_full_ids: MessageFullId[];
+	/**
+Language code of the language to which the messages are translated. See translateText.to_language_code for the list of
+supported values.
+*/
+	to_language_code: string;
+}
+
+/**
 Informs the server whether a recommended message from the newsfeed is interesting to the current user. The information
 is used to improve recommendations.
 Request type for {@link Tdjson#setNewsfeedMessageInterest}.
@@ -45955,8 +46367,7 @@ Identifier of the channel chat.
 */
 	chat_id: number;
 	/**
-Identifier of the message; pass 0 for newsfeedActionHideChat and newsfeedActionOpenChat if the action isn't related to a
-message.
+Identifier of the message; pass 0 for newsfeedActionOpenChat if the action isn't related to a message.
 */
 	message_id: number;
 	/**
@@ -47280,7 +47691,7 @@ Request type for {@link Tdjson#createRichMessageWithAi}.
 export interface CreateRichMessageWithAi {
 	'@type': 'createRichMessageWithAi';
 	/**
-Prompt that will be used to create the message; 0-getOption("text_composition_style_prompt_length_max") characters.
+Prompt that will be used to create the message; 1-getOption("text_composition_style_prompt_length_max") characters.
 */
 	prompt: string;
 	/**
@@ -47416,10 +47827,11 @@ Identifier of the chat; pass 0 if none.
 
 /**
 Returns the newest models for on-device speech recognition supported by the given version of the speech recognition
-library, including models for speech language and voice activity detection. If the request fails or no models are
-returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an
-application update, before the first on-device speech recognition, and from application settings. On-device speech
-recognition can be used only if getOption("can_recognize_speech") is true.
+library, including models for speech language and voice activity detection and for splitting of recognized text into
+paragraphs. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used
+instead. The method is supposed to be called after an application update, before the first on-device speech recognition,
+and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is
+true.
 Request type for {@link Tdjson#getSpeechRecognitionModels}.
 */
 export interface GetSpeechRecognitionModels {
@@ -57367,6 +57779,18 @@ Authentication code to check.
 }
 
 /**
+Reports diagnostic events for SIM card binding; for official mobile applications only.
+Request type for {@link Tdjson#reportSimBindingDiagnostics}.
+*/
+export interface ReportSimBindingDiagnostics {
+	'@type': 'reportSimBindingDiagnostics';
+	/**
+The events to report in the order they happened; 1-20 events.
+*/
+	events: SimBindingDiagnosticEvent[];
+}
+
+/**
 Returns information about the business bot that is connected to the current user account. Returns a 404 error if there
 is no connected bot.
 Request type for {@link Tdjson#getBusinessConnectedBot}.
@@ -63643,6 +64067,13 @@ export type Request =
 	| SearchRecommendedNewsfeed
 	| GetNewsfeedInterestCategories
 	| SetNewsfeedInterestCategories
+	| SetNewsfeedSources
+	| SetNewsfeedRecommendedTabSelected
+	| SetNewsfeedExpandedView
+	| SetRecommendedNewsfeedTranslationSettings
+	| GetNewsfeedHiddenChats
+	| SetNewsfeedChatIsHidden
+	| TranslateNewsfeedMessages
 	| SetNewsfeedMessageInterest
 	| SendNewsfeedEvent
 	| GetMessageThreadHistory
@@ -64263,6 +64694,7 @@ export type Request =
 	| ReportPhoneNumberCodeMissing
 	| ResendPhoneNumberCode
 	| CheckPhoneNumberCode
+	| ReportSimBindingDiagnostics
 	| GetBusinessConnectedBot
 	| SetBusinessConnectedBot
 	| ConfirmBusinessConnectedBot
@@ -66089,10 +66521,10 @@ only_local is true.
 	}
 
 	/**
-Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from all channels
-joined by the current user, including the channels hidden from chat lists, or only from the channels in a chat folder.
-Can be used only if getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can
-be used only by Telegram Premium users.
+Returns messages from the newsfeed in reverse chronological order. The newsfeed contains messages from the channels
+chosen in newsfeedSettings, including the channels hidden from chat lists. Can be used only if
+getOption("is_newsfeed_available"). If getOption("need_premium_for_newsfeed"), then the method can be used only by
+Telegram Premium users.
 */
 	async getNewsfeed(options: Omit<GetNewsfeed, '@type'>): Promise<Messages> {
 		return this._request({
@@ -66152,6 +66584,79 @@ newsfeed.
 		return this._request({
 			...options,
 			'@type': 'setNewsfeedInterestCategories',
+		});
+	}
+
+	/**
+Changes the channels, messages from which are returned by getNewsfeed.
+*/
+	async setNewsfeedSources(options: Omit<SetNewsfeedSources, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setNewsfeedSources',
+		});
+	}
+
+	/**
+Changes the newsfeed tab selected by the user. Must be called only if the user explicitly selected the tab.
+*/
+	async setNewsfeedRecommendedTabSelected(options: Omit<SetNewsfeedRecommendedTabSelected, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setNewsfeedRecommendedTabSelected',
+		});
+	}
+
+	/**
+Changes whether messages in the newsfeed are shown in an expanded view with larger media.
+*/
+	async setNewsfeedExpandedView(options: Omit<SetNewsfeedExpandedView, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setNewsfeedExpandedView',
+		});
+	}
+
+	/**
+Changes settings of automatic translation of messages in the recommended newsfeed.
+*/
+	async setRecommendedNewsfeedTranslationSettings(options: Omit<SetRecommendedNewsfeedTranslationSettings, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setRecommendedNewsfeedTranslationSettings',
+		});
+	}
+
+	/**
+Returns the list of channel chats hidden from the recommended newsfeed in reverse chronological order of their hiding.
+*/
+	async getNewsfeedHiddenChats(options: Omit<GetNewsfeedHiddenChats, '@type'>): Promise<NewsfeedHiddenChats> {
+		return this._request({
+			...options,
+			'@type': 'getNewsfeedHiddenChats',
+		});
+	}
+
+	/**
+Changes whether a channel chat is hidden from the recommended newsfeed, including search results. The newsfeed returned
+by getNewsfeed isn't affected.
+*/
+	async setNewsfeedChatIsHidden(options: Omit<SetNewsfeedChatIsHidden, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'setNewsfeedChatIsHidden',
+		});
+	}
+
+	/**
+Extracts texts or captions of the given messages from channel chats and translates them to the given language. Returns
+translated texts in the same order; an empty text is returned for unavailable messages and messages without text. Use
+the method to translate messages from the recommended newsfeed.
+*/
+	async translateNewsfeedMessages(options: Omit<TranslateNewsfeedMessages, '@type'>): Promise<FormattedTexts> {
+		return this._request({
+			...options,
+			'@type': 'translateNewsfeedMessages',
 		});
 	}
 
@@ -66935,10 +67440,11 @@ Returns the 1-3 most probable languages of speech in voice notes.
 
 	/**
 Returns the newest models for on-device speech recognition supported by the given version of the speech recognition
-library, including models for speech language and voice activity detection. If the request fails or no models are
-returned, then built-in models or recognizeSpeech must be used instead. The method is supposed to be called after an
-application update, before the first on-device speech recognition, and from application settings. On-device speech
-recognition can be used only if getOption("can_recognize_speech") is true.
+library, including models for speech language and voice activity detection and for splitting of recognized text into
+paragraphs. If the request fails or no models are returned, then built-in models or recognizeSpeech must be used
+instead. The method is supposed to be called after an application update, before the first on-device speech recognition,
+and from application settings. On-device speech recognition can be used only if getOption("can_recognize_speech") is
+true.
 */
 	async getSpeechRecognitionModels(options: Omit<GetSpeechRecognitionModels, '@type'>): Promise<SpeechRecognitionModels> {
 		return this._request({
@@ -72629,6 +73135,16 @@ Checks the authentication code and completes the request for which the code was 
 		return this._request({
 			...options,
 			'@type': 'checkPhoneNumberCode',
+		});
+	}
+
+	/**
+Reports diagnostic events for SIM card binding; for official mobile applications only.
+*/
+	async reportSimBindingDiagnostics(options: Omit<ReportSimBindingDiagnostics, '@type'>): Promise<Ok> {
+		return this._request({
+			...options,
+			'@type': 'reportSimBindingDiagnostics',
 		});
 	}
 
