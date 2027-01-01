@@ -3776,7 +3776,8 @@ True, if the administrator can answer channel direct messages; applicable to cha
 */
 	can_manage_direct_messages?: boolean;
 	/**
-True, if the administrator can change tags of other users; applicable to basic groups and supergroups only.
+True, if the administrator can change tags of other non-administrator members; applicable to basic groups and
+supergroups only.
 */
 	can_manage_tags?: boolean;
 	/**
@@ -33029,7 +33030,7 @@ Subtype of {@link OptionValue}.
 export interface OptionValueString {
 	'@type': 'optionValueString';
 	/**
-The value of the option.
+The value of the option; must be at most 1 MB in size.
 */
 	value: string;
 }
@@ -37907,7 +37908,8 @@ The cause of the message sending failure.
 }
 
 /**
-The message content has changed.
+The message content has changed. If the new content is a rich message with richMessage.is_full == false, then its full
+version might have changed even if the received part is the same, and getFullRichMessage must be called again to get it.
 Subtype of {@link Update}.
 */
 export interface UpdateMessageContent {
@@ -53138,8 +53140,10 @@ The new status of the member in the chat.
 }
 
 /**
-Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change the tag of
-other users; for basic groups and supergroups only.
+Changes the tag or custom title of a chat member; for basic groups and supergroups only. Requires can_manage_tags
+administrator right to change tags of other non-administrator members. The custom title of another administrator can be
+changed only if chatMemberStatusAdministrator.can_be_edited == true. Administrators can always change their own custom
+title; other members must have can_edit_tag member right to change their own tag.
 Request type for {@link Tdjson#setChatMemberTag}.
 */
 export interface SetChatMemberTag {
@@ -53149,7 +53153,7 @@ Chat identifier.
 */
 	chat_id: number;
 	/**
-Identifier of the user whose tag is changed. Chats can't have member tags.
+Identifier of the user whose tag is changed. The user must be a member of the chat. Chats can't have member tags.
 */
 	user_id: number;
 	/**
@@ -70273,8 +70277,10 @@ transferChatOwnership instead. Use addChatMember or banChatMember if some additi
 	}
 
 	/**
-Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change the tag of
-other users; for basic groups and supergroups only.
+Changes the tag or custom title of a chat member; for basic groups and supergroups only. Requires can_manage_tags
+administrator right to change tags of other non-administrator members. The custom title of another administrator can be
+changed only if chatMemberStatusAdministrator.can_be_edited == true. Administrators can always change their own custom
+title; other members must have can_edit_tag member right to change their own tag.
 */
 	async setChatMemberTag(options: Omit<SetChatMemberTag, '@type'>): Promise<Ok> {
 		return this._request({
